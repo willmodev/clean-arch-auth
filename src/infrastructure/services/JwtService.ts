@@ -1,6 +1,7 @@
 import jwt, { SignOptions } from 'jsonwebtoken';
 import bcrypt from 'bcryptjs';
-import { IAuthService, ITokenPayload } from '../../domain/interfaces/IAuthService';
+import { IAuthService, ITokenPayload } from '@domain/interfaces/IAuthService';
+import { config } from '@config/env';
 
 export class JwtAuthService implements IAuthService {
     private readonly jwtSecret: string;
@@ -9,10 +10,10 @@ export class JwtAuthService implements IAuthService {
     private readonly refreshExpiresIn: string;
 
     constructor() {
-        this.jwtSecret = process.env.JWT_SECRET || 'secret';
-        this.jwtExpiresIn = process.env.JWT_EXPIRES_IN || '15m';
-        this.refreshSecret = process.env.REFRESH_TOKEN_SECRET || 'refresh_secret';
-        this.refreshExpiresIn = process.env.REFRESH_TOKEN_EXPIRES_IN || '7d';
+        this.jwtSecret = config.jwt.secret;
+        this.jwtExpiresIn = config.jwt.expiresIn;
+        this.refreshSecret = config.jwt.refreshSecret;
+        this.refreshExpiresIn = config.jwt.refreshExpiresIn;
     }
 
     async hashPassword(password: string): Promise<string> {

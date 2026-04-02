@@ -1,21 +1,16 @@
-import { Sequelize } from 'sequelize';
-import dotenv from 'dotenv';
-import path from 'path';
+import { Sequelize, Dialect } from 'sequelize';
+import { config } from '@config/env';
 
-// Load env vars
-dotenv.config();
-
-const dbName = process.env.DB_NAME || 'auth_db';
-const dbUser = process.env.DB_USER || 'postgres';
-const dbPass = process.env.DB_PASS || 'postgres';
-const dbHost = process.env.DB_HOST || 'localhost';
-const dbDriver = (process.env.DB_DRIVER as any) || 'postgres';
-
-export const sequelize = new Sequelize(dbName, dbUser, dbPass, {
-    host: dbHost,
-    dialect: dbDriver,
-    logging: false, // set to console.log to see queries
-});
+export const sequelize = new Sequelize(
+    config.db.name,
+    config.db.user,
+    config.db.pass,
+    {
+        host: config.db.host,
+        dialect: config.db.driver as Dialect,
+        logging: false, // set to console.log to see queries
+    }
+);
 
 export const connectDB = async () => {
     try {

@@ -1,5 +1,6 @@
 import nodemailer from 'nodemailer';
-import { IMailService } from '../../domain/interfaces/IMailService';
+import { IMailService } from '@domain/interfaces/IMailService';
+import { config } from '@config/env';
 
 export class NodemailerService implements IMailService {
     private transporter: nodemailer.Transporter;
@@ -7,17 +8,17 @@ export class NodemailerService implements IMailService {
     constructor() {
         // Should be configured with real credentials in production
         this.transporter = nodemailer.createTransport({
-            host: process.env.MAIL_HOST || 'smtp.ethereal.email',
+            host: config.mail.host,
             port: 587,
             auth: {
-                user: process.env.MAIL_USER || 'ethereal_user',
-                pass: process.env.MAIL_PASS || 'ethereal_pass',
+                user: config.mail.user,
+                pass: config.mail.pass,
             },
         });
     }
 
     async sendPasswordResetEmail(to: string, token: string): Promise<void> {
-        const resetLink = `http://localhost:3000/reset-password?token=${token}`;
+        const resetLink = `http://localhost:${config.port}/reset-password?token=${token}`;
 
         await this.transporter.sendMail({
             from: '"Auth System" <noreply@example.com>',

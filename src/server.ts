@@ -1,16 +1,12 @@
 import app from './app';
-import { connectDB } from './infrastructure/database/sequelize';
-import dotenv from 'dotenv';
-
-dotenv.config();
-
-const PORT = process.env.PORT || 3000;
+import { connectDB } from '@infrastructure/database/sequelize';
+import { config } from '@config/env';
 
 const startServer = async () => {
     await connectDB();
 
-    const server = app.listen(PORT, () => {
-        console.log(`Server running on port ${PORT}`);
+    const server = app.listen(config.port, () => {
+        console.log(`Server running on port ${config.port} in ${config.env} mode`);
     });
 
     // Handle Unhandled Rejections (e.g. failed DB connection after startup)

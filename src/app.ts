@@ -1,7 +1,8 @@
 import express, { Application, Request, Response, NextFunction } from 'express';
 import cors from 'cors';
-import { globalErrorHandler } from './interface/http/middlewares/errorMiddleware';
-import { AppError } from './domain/exceptions/AppError';
+import { globalErrorHandler } from '@interface/http/middlewares/errorMiddleware';
+import { AppError } from '@domain/exceptions/AppError';
+import authRoutes from '@interface/http/routes/auth.routes';
 
 const app: Application = express();
 
@@ -11,8 +12,6 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 // Routes
-import authRoutes from './interface/http/routes/auth.routes';
-
 app.use('/api/v1/auth', authRoutes);
 
 app.get('/health', (req: Request, res: Response) => {
