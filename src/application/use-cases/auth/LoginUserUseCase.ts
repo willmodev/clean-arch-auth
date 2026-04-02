@@ -1,30 +1,36 @@
 import { IUserRepository } from '../../../domain/interfaces/IUserRepository';
 import { IAuthService } from '../../../domain/interfaces/IAuthService';
 import { AppError } from '../../../domain/exceptions/AppError';
+import { Email } from '@domain/value-objects/Email';
+import { LoginUserInputDto, LoginUserOutputDto } from '@application/dtos/auth/AuthDtos';
+import { UserOutputMapper } from '@application/mappers/UserOutputMapper';
 
 export class LoginUserUseCase {
     constructor(
-        private userRepository: IUserRepository,
-        private authService: IAuthService
+        private readonly userRepository: IUserRepository,
+        private readonly authService: IAuthService
     ) { }
 
-    async execute(email: string, password: string) {
-        // 1. Check if user exists
-        const user = await this.userRepository.findByEmail(email);
+    async execute(input: LoginUserInputDto): Promise<LoginUserOutputDto> {
+        const email = Email.create(input.email);
+        const user = await this.userRepository.findByEmail(email.value);
+
         if (!user) {
             throw new AppError('Invalid email or password', 401);
         }
 
-        // 2. Check password
-        const isPasswordValid = await this.authService.comparePassword(password, user.password); // Assuming user has password field
+        const isPasswordValid = await this.authService.comparePassword(input.password, user.passwordHash);
         if (!isPasswordValid) {
             throw new AppError('Invalid email or password', 401);
         }
 
-        // 3. Generate tokens
-        const accessToken = this.authService.generateAccessToken({ userId: user.id });
-        const refreshToken = this.authService.generateRefreshToken({ userId: user.id });
+        const accessToken = this.authService.generateAccessToken({ userId: user.id, role: user.role });
+        const refreshToken = this.authService.generateRefreshToken({ userId: user.id, role: user.role });
 
-        return { accessToken, refreshToken, user };
+        return {
+            accessToken,
+            refreshToken,
+            user: UserOutputMapper.toDto(user),
+        };
     }
 }

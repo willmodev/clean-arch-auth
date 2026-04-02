@@ -1,8 +1,8 @@
 import express, { Application, Request, Response, NextFunction } from 'express';
 import cors from 'cors';
-import { globalErrorHandler } from '@interface/http/middlewares/errorMiddleware';
+import { globalErrorHandler } from '@presentation/http/middlewares/errorHandler';
 import { AppError } from '@domain/exceptions/AppError';
-import authRoutes from '@interface/http/routes/auth.routes';
+import authRoutes from '@presentation/http/routes/auth.routes';
 
 const app: Application = express();
 

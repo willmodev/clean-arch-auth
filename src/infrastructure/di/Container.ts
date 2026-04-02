@@ -5,7 +5,7 @@ import { LoginUserUseCase } from '@application/use-cases/auth/LoginUserUseCase';
 import { RefreshTokenUseCase } from '@application/use-cases/auth/RefreshTokenUseCase';
 import { RequestPasswordResetUseCase } from '@application/use-cases/auth/RequestPasswordResetUseCase';
 import { ResetPasswordUseCase } from '@application/use-cases/auth/ResetPasswordUseCase';
-import { AuthController } from '@interface/http/controllers/AuthController';
+import { AuthController } from '@presentation/http/controllers/AuthController';
 
 class Container {
     private static instance: Container;

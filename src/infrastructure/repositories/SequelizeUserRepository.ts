@@ -1,35 +1,43 @@
-import { IUserRepository } from '../../domain/interfaces/IUserRepository';
-import { UserModel } from '../models/UserModel';
+import { AppError } from '@domain/exceptions/AppError';
+import { IUserRepository } from '@domain/interfaces/IUserRepository';
+import { User } from '@domain/entities/User';
+import { UserModel } from '@infrastructure/models/UserModel';
+import { UserPersistenceMapper } from '@infrastructure/mappers/UserPersistenceMapper';
 
 export class SequelizeUserRepository implements IUserRepository {
-    async findByEmail(email: string): Promise<any> {
-        return await UserModel.findOne({ where: { email } });
+    async findByEmail(email: string): Promise<User | null> {
+        const userModel = await UserModel.findOne({ where: { email } });
+        return userModel ? UserPersistenceMapper.toDomain(userModel) : null;
     }
 
-    async findById(id: string): Promise<any> {
-        return await UserModel.findByPk(id);
+    async findById(id: string): Promise<User | null> {
+        const userModel = await UserModel.findByPk(id);
+        return userModel ? UserPersistenceMapper.toDomain(userModel) : null;
     }
 
-    async save(user: any): Promise<void> {
-        // In a real generic repo, we might need to map Domain User to Sequelize Model.
-        // Checking if user is a Sequelize Model instance or a plain object
-        if (user instanceof UserModel) {
-            await user.save();
-        } else {
-            await UserModel.create(user);
+    async save(user: User): Promise<User> {
+        const persistenceData = UserPersistenceMapper.toPersistence(user);
+        const userModel = await UserModel.create(persistenceData);
+        return UserPersistenceMapper.toDomain(userModel);
+    }
+
+    async update(user: User): Promise<User> {
+        const persistenceData = UserPersistenceMapper.toPersistence(user);
+
+        await UserModel.update(persistenceData, {
+            where: { id: user.id },
+        });
+
+        const updatedModel = await UserModel.findByPk(user.id);
+        if (!updatedModel) {
+            throw new AppError('Failed to update user', 500);
         }
+
+        return UserPersistenceMapper.toDomain(updatedModel);
     }
 
-    async update(user: any): Promise<void> {
-        if (user instanceof UserModel) {
-            await user.save();
-        } else {
-            // Fallback or error
-        }
-    }
-
-    // Helper for reset token query
-    async findByResetToken(token: string): Promise<any> {
-        return await UserModel.findOne({ where: { passwordResetToken: token } }); // Logic might allow checking expiry date in query
+    async findByResetToken(token: string): Promise<User | null> {
+        const userModel = await UserModel.findOne({ where: { passwordResetToken: token } });
+        return userModel ? UserPersistenceMapper.toDomain(userModel) : null;
     }
 }

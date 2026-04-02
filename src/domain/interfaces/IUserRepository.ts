@@ -1,6 +1,9 @@
+import { User } from '@domain/entities/User';
+
 export interface IUserRepository {
-    findByEmail(email: string): Promise<any>; // Replace 'any' with User entity
-    findById(id: string): Promise<any>;
-    save(user: any): Promise<void>;
-    update(user: any): Promise<void>;
+    findByEmail(email: string): Promise<User | null>;
+    findById(id: string): Promise<User | null>;
+    findByResetToken(token: string): Promise<User | null>;
+    save(user: User): Promise<User>;
+    update(user: User): Promise<User>;
 }

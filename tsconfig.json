@@ -20,8 +20,8 @@
             "@infrastructure/*": [
                 "infrastructure/*"
             ],
-            "@interface/*": [
-                "interface/*"
+            "@presentation/*": [
+                "presentation/*"
             ],
             "@config/*": [
                 "config/*"
